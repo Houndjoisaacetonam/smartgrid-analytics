@@ -1,0 +1,126 @@
+{
+  "conso_mwh_2024": 5491.4,
+  "ca_mfcfa_2024": 605.2,
+  "part_hc_2024": 17.6,
+  "clients_2024": 484,
+  "saidi_2024": 2972,
+  "saifi_2024": 29.5,
+  "coupures_2024": 873,
+  "conso_mwh_2025": 6137.6,
+  "ca_mfcfa_2025": 693.5,
+  "part_hc_2025": 17.5,
+  "clients_2025": 500,
+  "saidi_2025": 1838,
+  "saifi_2025": 22.5,
+  "coupures_2025": 739,
+  "variation_conso_pct": 11.8,
+  "variation_ca_pct": 14.6,
+  "variation_perimetre_constant_pct": 3.8,
+  "nouveaux_compteurs": 38,
+  "variation_region_pct": {
+    "Atlantique": 11.2,
+    "Borgou": 31.4,
+    "Littoral": 6.5,
+    "Ouémé": 2.4
+  },
+  "facteur_pointe_reseau": 1.51,
+  "heure_pointe_reseau": "14:00-14:30",
+  "facteur_pointe_menages": 1.81,
+  "heure_pointe_menages": "20:30-21:00",
+  "part_pointe_soir_menages_pct": 27.4,
+  "part_hc_segment_pct": {
+    "Administration": 9.9,
+    "Commerce": 7.8,
+    "Industrie": 21.4,
+    "Ménage": 21.3
+  },
+  "correlation": {
+    "Ménage": {
+      "corr": 0.664,
+      "pct_par_degre": 2.2
+    },
+    "Commerce": {
+      "corr": 0.585,
+      "pct_par_degre": 4.1
+    },
+    "Administration": {
+      "corr": 0.314,
+      "pct_par_degre": 4.6
+    },
+    "Industrie": {
+      "corr": 0.043,
+      "pct_par_degre": 0.6
+    }
+  },
+  "top5_saidi": [
+    {
+      "zone": "Togba",
+      "region": "Atlantique",
+      "saidi": 4056,
+      "coupures": 58
+    },
+    {
+      "zone": "Ladjifarani",
+      "region": "Borgou",
+      "saidi": 3477,
+      "coupures": 66
+    },
+    {
+      "zone": "Titirou",
+      "region": "Borgou",
+      "saidi": 2943,
+      "coupures": 41
+    },
+    {
+      "zone": "Akassato",
+      "region": "Atlantique",
+      "saidi": 2923,
+      "coupures": 56
+    },
+    {
+      "zone": "Godomey",
+      "region": "Atlantique",
+      "saidi": 2827,
+      "coupures": 47
+    }
+  ],
+  "part_minutes_clients_top5_pct": 37.2,
+  "causes_2025": {
+    "Surcharge du transformateur": {
+      "n": 319,
+      "part_mc_pct": 40.7
+    },
+    "Défaut de câble": {
+      "n": 173,
+      "part_mc_pct": 22.1
+    },
+    "Intempéries": {
+      "n": 185,
+      "part_mc_pct": 19.5
+    },
+    "Maintenance programmée": {
+      "n": 62,
+      "part_mc_pct": 17.7
+    }
+  },
+  "compteurs_suspects": 24,
+  "alertes_suspects": 62,
+  "taux_suspects_pct": 4.8,
+  "detection": {
+    "FRAUDE": {
+      "injectees": 20,
+      "detectees": 18
+    },
+    "PANNE": {
+      "injectees": 6,
+      "detectees": 6
+    }
+  },
+  "faux_positifs": 0,
+  "suspects_chute_durable": 18,
+  "energie_non_facturee_mwh": 47.9,
+  "perte_mfcfa_estimee": 5.7,
+  "lignes_source": 16804575,
+  "lignes_faits": 16927152,
+  "exemple_suspect": "CPT-00047"
+}

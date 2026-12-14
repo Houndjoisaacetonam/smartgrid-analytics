@@ -1,0 +1,135 @@
+// Modèle de l'entrepôt SmartGrid (schéma dw), à coller dans https://dbdiagram.io
+Project smartgrid_dw {
+  database_type: 'PostgreSQL'
+  Note: 'Modèle en flocon : 2 tables de faits, 9 dimensions'
+}
+
+Table dw.fait_consommation {
+  id_date int [pk, ref: > dw.dim_date.id_date]
+  id_temps smallint [pk, ref: > dw.dim_temps.id_temps]
+  sk_compteur int [pk, ref: > dw.dim_compteur.sk_compteur]
+  id_client int [ref: > dw.dim_client.id_client]
+  id_zone int [ref: > dw.dim_zone.id_zone]
+  sk_tarif int [ref: > dw.dim_tarif.sk_tarif]
+  id_meteo int [ref: > dw.dim_meteo.id_meteo]
+  kwh numeric(10,4)
+  montant_estime numeric(12,2)
+  est_heure_pleine boolean
+  qualite char(1)
+  Note: 'Snapshot périodique : un compteur x une demi-heure. Partitionnée par mois.'
+}
+
+Table dw.fait_incidents {
+  id_incident serial [pk]
+  code_coupure varchar(12) [unique, note: 'dimension dégénérée']
+  id_date int [ref: > dw.dim_date.id_date]
+  id_temps smallint [ref: > dw.dim_temps.id_temps]
+  id_zone int [ref: > dw.dim_zone.id_zone]
+  id_meteo int [ref: > dw.dim_meteo.id_meteo]
+  cause varchar(40)
+  heure_debut timestamp
+  heure_fin timestamp
+  duree_minutes int
+  nb_clients_impactes int
+  minutes_clients int
+  Note: 'Transactionnelle : une ligne = une coupure'
+}
+
+Table dw.dim_date {
+  id_date int [pk]
+  date date
+  jour smallint
+  jour_semaine smallint
+  nom_jour varchar
+  semaine smallint
+  id_semaine int
+  mois smallint
+  nom_mois varchar
+  mois_annee char(7)
+  trimestre smallint
+  annee smallint
+  saison varchar
+  jour_ouvre boolean
+  jour_ferie boolean
+  libelle_ferie varchar
+}
+
+Table dw.dim_temps {
+  id_temps smallint [pk]
+  heure_debut time
+  heure_fin time
+  heure smallint
+  libelle varchar
+  tranche_horaire varchar
+  ordre_tranche smallint
+  est_heure_pleine boolean
+  periode_tarifaire char(2)
+}
+
+Table dw.dim_compteur {
+  sk_compteur serial [pk]
+  id_compteur varchar
+  modele varchar
+  date_pose date
+  puissance_kva int
+  statut varchar
+  date_debut date
+  date_fin date
+  est_courant boolean
+  Note: 'SCD type 2 sur le statut'
+}
+
+Table dw.dim_client {
+  id_client serial [pk]
+  code_client varchar [unique]
+  nom_client varchar
+  telephone_masque varchar
+  date_souscription date
+  id_type_client int [ref: > dw.dim_type_client.id_type_client]
+}
+
+Table dw.dim_type_client {
+  id_type_client serial [pk]
+  code_type varchar(3) [unique]
+  segment varchar
+}
+
+Table dw.dim_zone {
+  id_zone serial [pk]
+  code_zone varchar [unique]
+  quartier varchar
+  commune varchar
+  latitude numeric
+  longitude numeric
+  id_region int [ref: > dw.dim_region.id_region]
+}
+
+Table dw.dim_region {
+  id_region serial [pk]
+  nom_region varchar [unique]
+  pays varchar
+}
+
+Table dw.dim_tarif {
+  sk_tarif serial [pk]
+  code_tarif varchar
+  code_type varchar(3)
+  libelle varchar
+  prix_kwh_hp numeric
+  prix_kwh_hc numeric
+  date_effet date
+  date_fin date
+  est_courant boolean
+  Note: 'SCD type 2 sur les prix'
+}
+
+Table dw.dim_meteo {
+  id_meteo serial [pk]
+  id_region int [ref: > dw.dim_region.id_region]
+  date date
+  heure smallint
+  temperature numeric(4,1)
+  humidite smallint
+  precipitations_mm numeric(6,1)
+  categorie varchar
+}

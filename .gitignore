@@ -1,0 +1,17 @@
+# données générées (reproductibles avec simulation/generer_donnees.py)
+data/
+# exports Parquet pour Power BI (régénérés par la dernière cellule du notebook)
+sorties/powerbi/
+sorties/*.zip
+*.parquet
+*.csv.gz
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+*.pbix.bak
+dump.rdb
+# fichiers des logiciels installés lors d'une exécution Colab/Kaggle
+apache-cassandra-*/
+pgdata/
+*.tar.gz

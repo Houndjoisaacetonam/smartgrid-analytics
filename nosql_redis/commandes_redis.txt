@@ -1,0 +1,74 @@
+# =============================================================================
+# SmartGrid Analytics - Partie A - Redis : état temps réel du réseau
+# Exécution :  grep -v "^#" nosql_redis/commandes_redis.txt | redis-cli
+# (redis-cli ne connaît pas les commentaires : grep retire les lignes en #)
+# =============================================================================
+
+# Repartir d'une base vide (base n°0 réservée au projet)
+FLUSHDB
+
+# -----------------------------------------------------------------------------
+# 1. Dernière mesure de chaque compteur : structure Hash
+#    Une clé par compteur, un champ par information. HSET écrase la valeur
+#    précédente : la clé contient toujours la mesure la plus récente.
+# -----------------------------------------------------------------------------
+HSET compteur:CPT-00042:derniere horodatage "2025-12-15 19:30:00" kwh 0.512 tension 227.8 zone COT-SRI statut ACTIF
+HSET compteur:CPT-00107:derniere horodatage "2025-12-15 19:30:00" kwh 21.480 tension 229.1 zone COT-AKP statut ACTIF
+HSET compteur:CPT-00042:derniere horodatage "2025-12-15 20:00:00" kwh 0.538 tension 226.9
+HGETALL compteur:CPT-00042:derniere
+HGET compteur:CPT-00107:derniere kwh
+HMGET compteur:CPT-00042:derniere kwh tension
+
+# -----------------------------------------------------------------------------
+# 2. Alertes de surconsommation conservées 24 h : clé avec TTL
+#    EX 86400 = expiration automatique au bout de 86 400 s (24 h).
+#    Le nom de la clé contient le compteur et l'heure de l'alerte.
+# -----------------------------------------------------------------------------
+SET alerte:surconso:CPT-00042:2025-12-15T20:00 '{"kwh": 1.45, "seuil": 1.10, "zone": "COT-SRI"}' EX 86400
+SET alerte:surconso:CPT-00311:2025-12-15T20:30 '{"kwh": 2.02, "seuil": 1.38, "zone": "ABC-TOG"}' EX 86400
+TTL alerte:surconso:CPT-00042:2025-12-15T20:00
+GET alerte:surconso:CPT-00042:2025-12-15T20:00
+# lister les alertes actives sans bloquer le serveur (SCAN plutôt que KEYS)
+SCAN 0 MATCH alerte:surconso:* COUNT 1000
+# démonstration de l'expiration avec un TTL court
+SET alerte:surconso:DEMO '{"kwh": 9.9}' EX 2
+EXISTS alerte:surconso:DEMO
+
+# -----------------------------------------------------------------------------
+# 3. Classement en direct des plus gros consommateurs de la journée : Sorted Set
+#    ZINCRBY ajoute la mesure au score du compteur ; le classement est tenu à
+#    jour à chaque écriture (coût logarithmique).
+# -----------------------------------------------------------------------------
+ZINCRBY classement:conso:2025-12-15 21.48 CPT-00107
+ZINCRBY classement:conso:2025-12-15 0.512 CPT-00042
+ZINCRBY classement:conso:2025-12-15 0.538 CPT-00042
+ZINCRBY classement:conso:2025-12-15 35.20 CPT-00233
+ZINCRBY classement:conso:2025-12-15 4.80 CPT-00015
+# le classement d'un jour est conservé 2 jours puis disparaît
+EXPIRE classement:conso:2025-12-15 172800
+# top 10 du jour, du plus gros au plus petit, avec les kWh cumulés
+ZREVRANGE classement:conso:2025-12-15 0 9 WITHSCORES
+# rang (0 = premier) et score d'un compteur
+ZREVRANK classement:conso:2025-12-15 CPT-00042
+ZSCORE classement:conso:2025-12-15 CPT-00042
+
+# -----------------------------------------------------------------------------
+# 4. Nombre de coupures en cours par zone : INCR / DECR
+#    Début de coupure -> INCR ; retour de la tension -> DECR.
+#    INCR et DECR sont atomiques : pas de conflit entre deux écritures.
+# -----------------------------------------------------------------------------
+INCR coupures:en_cours:PKO-LAD
+INCR coupures:en_cours:PKO-LAD
+INCR coupures:en_cours:ABC-AKA
+GET coupures:en_cours:PKO-LAD
+DECR coupures:en_cours:PKO-LAD
+GET coupures:en_cours:PKO-LAD
+MGET coupures:en_cours:PKO-LAD coupures:en_cours:ABC-AKA coupures:en_cours:COT-GAN
+
+# -----------------------------------------------------------------------------
+# 5. Vérifications
+# -----------------------------------------------------------------------------
+DBSIZE
+TYPE compteur:CPT-00042:derniere
+TYPE classement:conso:2025-12-15
+INFO memory

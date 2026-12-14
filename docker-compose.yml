@@ -1,0 +1,53 @@
+# Environnement local équivalent à celui du notebook Colab.
+#   docker compose up -d          # démarre Cassandra, Redis, PostgreSQL (et Metabase)
+#   docker compose ps             # Cassandra met 1 à 2 minutes à devenir « healthy »
+# Les scripts Python lisent leurs paramètres de connexion dans config.py
+# (valeurs par défaut : 127.0.0.1 et les ports ci-dessous).
+services:
+  cassandra:
+    image: cassandra:4.1
+    container_name: sg-cassandra
+    ports: ["9042:9042"]
+    environment:
+      MAX_HEAP_SIZE: 2G
+      HEAP_NEWSIZE: 400M
+      CASSANDRA_CLUSTER_NAME: smartgrid
+      CASSANDRA_DC: datacenter1
+    volumes: ["cassandra_data:/var/lib/cassandra"]
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES' || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+
+  redis:
+    image: redis:7
+    container_name: sg-redis
+    ports: ["6379:6379"]
+    command: ["redis-server", "--appendonly", "yes"]   # persistance AOF
+    volumes: ["redis_data:/data"]
+
+  postgres:
+    image: postgres:16
+    container_name: sg-postgres
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_DB: smartgrid
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    command: ["postgres", "-c", "shared_buffers=1GB", "-c", "work_mem=128MB",
+              "-c", "maintenance_work_mem=512MB", "-c", "max_wal_size=4GB"]
+    volumes: ["pg_data:/var/lib/postgresql/data"]
+
+  # Alternative libre à Power BI (facultatif) : http://localhost:3000
+  metabase:
+    image: metabase/metabase:latest
+    container_name: sg-metabase
+    ports: ["3000:3000"]
+    depends_on: [postgres]
+    profiles: ["bi"]          # démarré seulement avec : docker compose --profile bi up -d
+
+volumes:
+  cassandra_data:
+  redis_data:
+  pg_data:
